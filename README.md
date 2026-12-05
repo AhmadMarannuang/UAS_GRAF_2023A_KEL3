@@ -101,47 +101,6 @@ Distribusi jenis relasi memiliki rasio ketidakseimbangan antara relasi terbanyak
 
 ---
 
-## 🧠 Arsitektur Model & Konfigurasi Pelatihan
-
-Pemodelan dilakukan dalam skenario **Transductive Learning** dengan pembagian busur terstratifikasi per jenis relasi sebesar **80 : 10 : 10** (`18.621` *train*, `2.327` *validation*, dan `2.330` *test* dengan seluruh `10.685` simpul aktif di setiap tahap).
-
-1. **Pra-proses (*Node Embedding*):** Lapisan `nn.Embedding(10685, 64)` yang memetakan setiap identitas simpul ke vektor awal berdimensi `64` ($683.840$ parameter).
-2. **Encoder (*2-Layer R-GCN*):** Dua lapisan *Relational Graph Convolutional Network* (`64 -> 64 -> 64`) dengan matriks transformasi linear spesifik untuk masing-masing dari 9 relasi, lapisan *self-loop*, normalisasi derajat masuk (*in-degree*), aktivasi **ReLU** setelah lapisan pertama, dan `Dropout(0.2)` ($82.048$ parameter).
-3. **Decoder (*DistMult*):** Lapisan `nn.Embedding(9, 64)` ($576$ parameter) yang menghitung skor kandidat *triple* `(source, relation, target)` melalui $\sum h_s \odot r \odot h_t$.
-4. **Total Parameter & Hiperparameter:** Total **$766.464$ parameter latih**, dilatih selama `120` *epoch* menggunakan fungsi loss `BCEWithLogitsLoss`, optimizer `Adam` (`lr = 0,01`, `weight_decay = 1e-5`), *batch size* `4.096`, *edge dropout* `0,2`, dan `5` *negative samples* per triple positif. Model terbaik dipilih dari **Epoch 120** (`Val MRR = 0,1772`, `Val Hits@10 = 32,25%`).
-
----
-
-## 📈 Hasil Evaluasi Akhir (`Testing Set`: 2.330 Edges)
-
-### 1. Ringkasan Metrik Evaluasi Keseluruhan
-
-| Kategori Metrik | Metrik | Nilai Testing |
-| :--- | :--- | :---: |
-| **Utama (Filtered Ranking)** | **Mean Reciprocal Rank (MRR)** | **0,1817** |
-| **Utama (Filtered Ranking)** | **Mean Rank (MR)** | **596,43** |
-| **Utama (Filtered Ranking)** | **Hits@1** | **10,36%** |
-| **Utama (Filtered Ranking)** | **Hits@3** | **20,30%** |
-| **Utama (Filtered Ranking)** | **Hits@10** | **33,67%** |
-| **Tambahan (Klasifikasi)** | **AUC-ROC** | **0,9517** |
-| **Tambahan (Klasifikasi)** | **F1-Score (`threshold = 0,5`)** | **0,6588** |
-
-### 2. Performa Filtered Ranking per Jenis Relasi
-
-| Jenis Relasi | Jumlah Test | MRR | MR | Hits@1 | Hits@3 | Hits@10 |
-| :--- | ---: | :---: | :---: | :---: | :---: | :---: |
-| `appears_in` | 1.077 | 0,2410 | 740,7 | 15,27% | 27,99% | 41,41% |
-| `is_a` | 189 | 0,2063 | 504,6 | 12,17% | 22,49% | 37,57% |
-| `leads_to` | 60 | 0,1489 | 32,9 | 5,00% | 13,33% | 35,83% |
-| `relates_to` | 218 | 0,1427 | 395,1 | 6,19% | 15,60% | 30,50% |
-| `tests_skill` | 71 | 0,1139 | 398,5 | 6,34% | 10,56% | 23,94% |
-| `prerequisites_for` | 371 | 0,1120 | 636,6 | 5,66% | 11,05% | 22,78% |
-| `verifies` | 89 | 0,1066 | 432,2 | 4,49% | 11,80% | 23,03% |
-| `tests_concept` | 167 | 0,1026 | 504,3 | 2,69% | 11,98% | 23,65% |
-| `is_part_of` | 88 | 0,0967 | 242,0 | 3,98% | 9,09% | 20,45% |
-
----
-
 ## 📁 Struktur Repositori & Cara Menjalankan
 
 ```text
